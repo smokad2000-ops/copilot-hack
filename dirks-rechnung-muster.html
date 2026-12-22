@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<!--
+  DIRKS Legal OS – Musterrechnung (eine DIN-A4-Seite, druckfertig)
+  Einzeldatei: HTML + CSS + ein kleines Skript, keine externen Abhängigkeiten.
+
+  Bedienung
+  - Bildschirm: dunkles Theme mit den CI-Variablen, Schriften und Header-Elementen
+    aus index.html / styles.css dieses Repositories.
+  - Drucken / PDF: Button „Drucken / Als PDF“ oder Strg+P und „Als PDF speichern“,
+    Papier A4, Skalierung 100 %. @media print schaltet automatisch auf Weiß/Schwarz
+    mit dem Akzent #e2001a. Alles passt auf eine A4-Seite.
+
+  MwSt.-Modus (ohne JavaScript umschaltbar)
+  - Standard: Kleinunternehmerregelung gem. § 19 UStG (Eingabe #vat-ku ist „checked“).
+  - Regelbesteuerung mit 19 %: oben den Schalter „19 % USt“ wählen. Soll 19 % der Standard
+    sein, im Quelltext das Attribut „checked“ von #vat-ku auf #vat-19 verschieben.
+  - Die Beträge sind fest eingetragen (Netto 674,00 €). Werden Positionen geändert,
+    die Tabelle .totals mitpflegen (Nettobetrag, 19-%-Zeile, beide Gesamtbetrag-Zeilen).
+
+  Platzhalter ersetzen: Empfänger, Fall-ID, Leistungszeitraum, IBAN, BIC, Steuer-Nr.
+  Die Rechnungsnummer DF-2026-0042 kommt mehrfach vor (Suchen und Ersetzen nutzen).
+  Das Rechnungsdatum steht in der Rechnungsdaten-Karte und in der Bildschirm-Kopfleiste,
+  das Zahlungsziel (05.01.2027) nur in der Karte.
+  Hinweis: Mustervorlage, keine Steuer- oder Rechtsberatung. Pflichtangaben nach § 14 UStG
+  und eine mögliche E-Rechnungspflicht vor dem Einsatz prüfen.
+-->
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#050507">
+<meta name="description" content="Musterrechnung DF-2026-0042 im Design von DIRKS Legal OS: dunkel am Bildschirm, druckfreundlich hell auf einer DIN-A4-Seite.">
+<title>Rechnung DF-2026-0042 – DIRKS Legal OS</title>
+<style>
+/* 1. CI-Variablen (aus index.html / styles.css) und Farbrollen */
+:root {
+  --red: #e2001a;
+  --red-neon: #ff3350;
+  --red-dim: #7a0512;
+  --bg: #0a0a0b;
+  --surface: #131315;
+  --line: #2a2a2e;
+  --ink: #f2f1f0;
+  --gray-text: #b7b5b4;
+  --white: #ffffff;
+  --cyan: #4dd0ff;
+  --max: 1180px;
+  --font: -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-head: "Segoe UI Semibold", "Arial Narrow", "Helvetica Neue Condensed", Arial, sans-serif;
+  --font-mono: ui-monospace, "Cascadia Mono", Consolas, "SFMono-Regular", Menlo, monospace;
+
+  /* Rollen: Bildschirm = dunkel, @media print überschreibt auf hell */
+  --page: #050507;
+  --paper: var(--bg);
+  --card: var(--surface);
+  --head: var(--white);
+  --text: var(--ink);
+  --muted: var(--gray-text);
+  --rule: var(--line);
+  --accent: var(--red);
+  --accent-text: var(--red-neon);
+  --tech: var(--cyan);
+  color-scheme: dark;
+}
+@page { size: A4 portrait; margin: 0; }
+
+/* 2. Basis */
+*, *::before, *::after { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--page);
+  color: var(--text);
+  font-family: var(--font);
+  font-size: 9.5pt;
+  line-height: 1.45;
+  font-variant-numeric: tabular-nums;
+}
+a { color: inherit; text-decoration: none; }
+a:focus-visible, button:focus-visible { outline: 2px solid var(--red-neon); outline-offset: 3px; border-radius: 1px; }
+h1, h2, p, dl, dd, address, table { margin: 0; }
+address { font-style: normal; }
+.mono { font-family: var(--font-mono); }
+.nowrap { white-space: nowrap; }
+.sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); border: 0; white-space: nowrap; }
+.kicker { display: inline-block; font-family: var(--font-head); font-weight: 700; font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--red-neon); }
+
+/* 3. Bildschirm-Header aus der CI: Neon-Feld, Topbar, Header, Rauch-Logo */
+.neon-field {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 70% 45% at 50% 0%, rgba(255,51,80,.14), transparent 60%),
+    radial-gradient(ellipse 60% 40% at 85% 100%, rgba(226,0,26,.10), transparent 65%);
+}
+.topbar { background: #050506; color: #9a9a9c; font-family: var(--font-head); font-weight: 500; font-size: 11px; letter-spacing: .04em; border-bottom: 1px solid var(--line); }
+.topbar-inner { width: min(var(--max), calc(100% - 40px)); margin: 0 auto; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 16px; padding: 6px 0; }
+.topbar-right { color: #8b8b8f; }
+.site-header {
+  background: rgba(10,10,11,.92);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--red-dim);
+  box-shadow: 0 1px 0 rgba(255,51,80,.18), 0 8px 24px rgba(0,0,0,.35);
+  position: sticky;
+  top: 0;
+  z-index: 20;
+}
+.site-header-inner { width: min(var(--max), calc(100% - 40px)); margin: 0 auto; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; padding: 14px 0; }
+.brand { display: flex; align-items: baseline; gap: 10px; position: relative; }
+.brand-word { font-family: var(--font-head); font-weight: 800; font-size: 30px; letter-spacing: .01em; color: var(--white); position: relative; z-index: 2; }
+.brand-sub { font-family: var(--font-head); font-weight: 600; font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--red-neon); position: relative; z-index: 2; }
+.smoke-logo { position: absolute; left: -18px; top: 50%; width: 90px; height: 90px; transform: translateY(-50%); z-index: 1; pointer-events: none; }
+.smoke-ring {
+  position: absolute; inset: 0; border-radius: 50%;
+  background: conic-gradient(from 0deg,
+    transparent 0deg, rgba(255,51,80,.55) 40deg, transparent 110deg,
+    rgba(255,255,255,.12) 170deg, transparent 230deg,
+    rgba(226,0,26,.5) 300deg, transparent 360deg);
+  filter: blur(14px);
+  animation: spin-smoke 9s linear infinite;
+  opacity: .8;
+}
+.smoke-wisp { position: absolute; border-radius: 50%; filter: blur(10px); opacity: .5; }
+.smoke-wisp.w1 { width: 50px; height: 34px; left: 6px; top: 18px; background: radial-gradient(ellipse, rgba(255,51,80,.5), transparent 70%); animation: drift-smoke-a 6s ease-in-out infinite; }
+.smoke-wisp.w2 { width: 38px; height: 28px; right: 4px; bottom: 14px; background: radial-gradient(ellipse, rgba(255,255,255,.18), transparent 70%); animation: drift-smoke-b 7.5s ease-in-out infinite; }
+.smoke-wisp.w3 { width: 30px; height: 22px; left: 30px; bottom: 6px; background: radial-gradient(ellipse, rgba(226,0,26,.4), transparent 70%); animation: drift-smoke-a 5.2s ease-in-out infinite reverse; }
+@keyframes spin-smoke { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+@keyframes drift-smoke-a { 0%, 100% { transform: translate(0,0) scale(1); } 50% { transform: translate(4px,-3px) scale(1.15); } }
+@keyframes drift-smoke-b { 0%, 100% { transform: translate(0,0) scale(1); } 50% { transform: translate(-3px,3px) scale(1.1); } }
+
+.tools { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; }
+.seg { display: inline-flex; border: 1px solid var(--line); }
+.seg label { display: block; padding: 8px 14px; font-family: var(--font-head); font-weight: 700; font-size: 12px; letter-spacing: .04em; text-transform: uppercase; color: var(--gray-text); cursor: pointer; transition: background .15s ease, color .15s ease; }
+.seg label + label { border-left: 1px solid var(--line); }
+.seg label:hover { color: var(--white); }
+.vat-radio { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); border: 0; }
+#vat-ku:checked ~ .site-header label[for="vat-ku"],
+#vat-19:checked ~ .site-header label[for="vat-19"] { background: var(--red); color: var(--white); }
+#vat-ku:focus-visible ~ .site-header label[for="vat-ku"],
+#vat-19:focus-visible ~ .site-header label[for="vat-19"] { outline: 2px solid var(--red-neon); outline-offset: 3px; }
+.btn { display: inline-flex; align-items: center; padding: 12px 20px; font-family: var(--font-head); font-weight: 700; font-size: 13px; letter-spacing: .03em; text-transform: uppercase; border: 2px solid transparent; cursor: pointer; transition: transform .15s ease, box-shadow .15s ease; }
+.btn[hidden] { display: none; }
+.btn-primary { background: var(--red); color: var(--white); }
+.btn-primary:hover, .btn-primary:focus-visible { transform: translateY(-2px); box-shadow: 0 6px 22px rgba(255,51,80,.35); }
+
+/* 4. Blatt (210 x 297 mm) und Briefkopf */
+.stage { display: flex; justify-content: center; padding: 28px 16px 72px; }
+.sheet {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  flex: 0 1 210mm;
+  min-width: 0;
+  min-height: 297mm;
+  padding: 11mm 15mm 9mm 20mm;
+  background: var(--paper);
+  color: var(--text);
+  border: 1px solid var(--rule);
+  border-top: 3px solid var(--accent);
+  box-shadow: 0 30px 80px rgba(0,0,0,.65);
+}
+.sheet-body { flex: 1 0 auto; padding-bottom: 8mm; }
+.sheet-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 8mm; padding-bottom: 3.5mm; border-bottom: 2px solid var(--accent); }
+.sheet .brand { gap: 2.5mm; }
+.sheet .brand-word { font-size: 23pt; line-height: 1; color: var(--head); }
+.sheet .brand-sub { font-size: 8pt; color: var(--accent-text); }
+.tagline { margin-top: 1.8mm; font-family: var(--font-mono); font-size: 7pt; letter-spacing: .04em; color: var(--tech); }
+.sender { font-size: 8pt; line-height: 1.5; text-align: right; color: var(--muted); }
+.sender strong { font-weight: 700; color: var(--head); }
+
+/* 5. Empfänger, Rechnungsdaten, Titel */
+.addr-row { display: grid; grid-template-columns: 1fr 84mm; gap: 8mm; align-items: start; margin-top: 7mm; }
+.return-line { display: inline-block; padding-bottom: .7mm; border-bottom: 1px solid var(--rule); font-size: 6.5pt; color: var(--muted); }
+.to { margin-top: 2.5mm; font-size: 10pt; line-height: 1.4; color: var(--head); }
+.to strong { font-weight: 700; }
+.k { font-family: var(--font-head); font-weight: 600; font-size: 7pt; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.case-id { margin-top: 3mm; font-size: 7.5pt; }
+.case-id .v { font-family: var(--font-mono); font-weight: 600; color: var(--tech); }
+.card { padding: 3mm 3.5mm; background: var(--card); border: 1px solid var(--rule); border-top: 2px solid var(--accent); }
+.card-h { margin-bottom: 1.5mm; font-family: var(--font-head); font-weight: 700; font-size: 8pt; letter-spacing: .1em; text-transform: uppercase; color: var(--accent-text); }
+.kv > div { display: grid; grid-template-columns: 27mm 1fr; align-items: baseline; gap: 3mm; padding: .9mm 0; border-top: 1px solid var(--rule); }
+.kv > div:first-child { border-top: 0; }
+.kv dt { font-size: 7.5pt; color: var(--muted); }
+.kv dd { font-size: 8.5pt; font-weight: 600; color: var(--head); overflow-wrap: anywhere; }
+.title-row { display: flex; align-items: baseline; justify-content: space-between; gap: 6mm; margin-top: 7mm; }
+h1 { font-family: var(--font-head); font-weight: 800; font-size: 18pt; line-height: 1.1; letter-spacing: .04em; text-transform: uppercase; color: var(--head); }
+.inv-no { font-family: var(--font-mono); font-weight: 700; font-size: 11pt; color: var(--accent-text); }
+.intro { margin-top: 2.5mm; }
+
+/* 6. Leistungspositionen */
+.table-wrap { margin-top: 4.5mm; overflow-x: auto; }
+.scroll-hint { display: none; }
+@media screen {
+  .table-scrolls .scroll-hint { display: block; margin-top: 2mm; font-size: .75rem; color: var(--muted); }
+  .table-scrolls .scroll-hint + .table-wrap { margin-top: 1.5mm; }
+}
+.items { width: 100%; border-collapse: collapse; table-layout: fixed; }
+.c-pos { width: 8mm; }
+.c-qty { width: 26mm; }
+.c-unit { width: 23mm; }
+.c-sum { width: 25mm; }
+.items th { padding: 0 2.5mm 1.6mm; font-family: var(--font-head); font-weight: 700; font-size: 7pt; letter-spacing: .09em; text-align: left; text-transform: uppercase; color: var(--accent-text); border-bottom: 1.5px solid var(--accent); }
+.items td { padding: 1.9mm 2.5mm; vertical-align: baseline; border-bottom: 1px solid var(--rule); }
+.items th:first-child, .items td:first-child { padding-left: 0; }
+.items th:last-child, .items td:last-child { padding-right: 0; }
+.items .pos { font-family: var(--font-mono); font-size: 8.5pt; color: var(--muted); }
+.items .desc strong { display: block; font-weight: 600; color: var(--head); }
+.items .desc span { display: block; margin-top: .4mm; font-size: 7.5pt; line-height: 1.35; color: var(--muted); }
+.items .num { font-family: var(--font-mono); font-size: 8.5pt; text-align: right; white-space: nowrap; }
+.items th.num { font-family: var(--font-head); font-size: 7pt; white-space: normal; }
+
+/* 7. Zahlungsinformationen und Summen */
+.bottom-grid { display: grid; grid-template-columns: 1.2fr 1fr; gap: 6mm; margin-top: 6mm; }
+.pay, .sum { min-width: 0; }
+.totals { width: 100%; border-collapse: collapse; }
+.totals th, .totals td { padding: 1.2mm 0; font-weight: 400; text-align: left; vertical-align: baseline; }
+.totals td { font-family: var(--font-mono); font-size: 9pt; text-align: right; white-space: nowrap; }
+.totals .vat-19 th, .totals .vat-19 td { border-top: 1px solid var(--rule); }
+.totals .total th, .totals .total td { padding-top: 1.8mm; border-top: 2px solid var(--accent); }
+.totals .total th { font-family: var(--font-head); font-weight: 700; font-size: 9.5pt; color: var(--head); }
+.totals .total td { font-size: 14pt; font-weight: 700; color: var(--accent-text); }
+.fine { margin-top: 2.5mm; font-size: 7pt; line-height: 1.4; color: var(--muted); }
+
+/* 8. MwSt.-Modus: reine CSS-Umschaltung über die Eingaben #vat-ku und #vat-19 */
+.vat-19 { display: none; }
+#vat-19:checked ~ .stage .vat-ku { display: none; }
+#vat-19:checked ~ .stage tr.vat-19 { display: table-row; }
+#vat-19:checked ~ .stage p.vat-19 { display: block; }
+
+/* 9. Fußzeile */
+.sheet-foot { flex: none; padding-top: 2.5mm; border-top: 1px solid var(--rule); font-size: 7.25pt; line-height: 1.4; color: var(--muted); }
+.foot-cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6mm; }
+.foot-cols strong, .foot-note strong { font-weight: 600; color: var(--head); }
+.foot-note { margin-top: 2mm; padding-top: 1.8mm; border-top: 1px solid var(--rule); font-size: 7pt; }
+
+/* 10. Schmale Bildschirme, reduzierte Bewegung */
+@media screen and (max-width: 52rem) {
+  .stage { padding: 16px 10px 48px; }
+  .sheet { flex-basis: auto; width: 100%; min-height: 0; padding: 1.4rem 1.1rem 1.2rem; }
+  .site-header { position: static; }
+  .sheet-head { flex-direction: column; align-items: flex-start; }
+  .sender { text-align: left; }
+  .addr-row, .bottom-grid, .foot-cols { grid-template-columns: 1fr; }
+  .addr-row { gap: 5mm; }
+  .title-row { flex-wrap: wrap; }
+  .items { min-width: 36rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .smoke-ring, .smoke-wisp { animation: none !important; }
+  .btn, .seg label { transition: none; }
+}
+
+/* 11. Druck: heller, tintensparender Modus, genau eine DIN-A4-Seite */
+@media print {
+  :root {
+    color-scheme: light;
+    --page: #ffffff;
+    --paper: #ffffff;
+    --card: #ffffff;
+    --head: #000000;
+    --text: #111111;
+    --muted: #4a4a50;
+    --rule: #cfcfd4;
+    --accent: #e2001a;
+    --accent-text: #e2001a;
+    --tech: #00607f;
+  }
+  .neon-field, .topbar, .site-header, .smoke-logo, .vat-radio { display: none; }
+  .stage { display: block; padding: 0; }
+  .sheet { flex: none; width: auto; min-height: 296mm; margin: 0; padding: 11mm 15mm 9mm 20mm; border: 0; box-shadow: none; }
+  .table-wrap { overflow: visible; }
+  .items { min-width: 0; }
+  .items tr, .card, .addr-row, .title-row, .sheet-foot { break-inside: avoid; }
+  .items thead { display: table-header-group; }
+}
+</style>
+</head>
+<body>
+<main>
+  <input class="vat-radio" type="radio" name="vat" id="vat-ku" checked aria-describedby="vat-caption">
+  <input class="vat-radio" type="radio" name="vat" id="vat-19" aria-describedby="vat-caption">
+
+  <div class="neon-field" aria-hidden="true"></div>
+
+  <div class="topbar">
+    <div class="topbar-inner">
+      <span>22. Dezember 2026 · Musterrechnung DF-2026-0042</span>
+      <span class="topbar-right">DIRKS-FW · Vorlage mit Platzhalterdaten</span>
+    </div>
+  </div>
+
+  <header class="site-header">
+    <div class="site-header-inner">
+      <div class="brand">
+        <span class="smoke-logo" aria-hidden="true">
+          <span class="smoke-ring"></span>
+          <span class="smoke-wisp w1"></span>
+          <span class="smoke-wisp w2"></span>
+          <span class="smoke-wisp w3"></span>
+        </span>
+        <span class="brand-word">DIRKS</span>
+        <span class="brand-sub">LEGAL OS</span>
+      </div>
+      <div class="tools">
+        <span class="kicker" id="vat-caption">MwSt.-Modus</span>
+        <div class="seg">
+          <label for="vat-ku">§ 19 UStG<span class="sr-only"> (Kleinunternehmer, ohne Umsatzsteuer)</span></label>
+          <label for="vat-19">19 % USt<span class="sr-only"> (Regelbesteuerung)</span></label>
+        </div>
+        <button class="btn btn-primary" id="print-btn" type="button" hidden>Drucken / Als PDF</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="stage">
+    <article class="sheet" aria-labelledby="inv-title">
+      <header class="sheet-head">
+        <div>
+          <div class="brand">
+            <span class="brand-word">DIRKS</span>
+            <span class="brand-sub">LEGAL OS</span>
+          </div>
+          <p class="tagline">Aktenführung · Nachweise · Fristen</p>
+        </div>
+        <address class="sender">
+          <strong>Dirk Gerhard Wiederanders</strong> | DIRKS Framework / Legal OS<br>
+          Heinestraße 11 · 67112 Mutterstadt<br>
+          Tel. <a href="tel:+4917673598098">0176/73598098</a> · <a href="https://dirks-framework.de/">dirks-framework.de</a><br>
+          <a href="mailto:Dirk.Wiederanders@dirks-framework.de">Dirk.Wiederanders@dirks-framework.de</a>
+        </address>
+      </header>
+
+      <div class="sheet-body">
+        <div class="addr-row">
+          <div class="recipient">
+            <p class="return-line">Dirk Gerhard Wiederanders · Heinestraße 11 · 67112 Mutterstadt</p>
+            <p class="to"><strong>Erika Mustermann</strong><br>Musterstraße 12<br>67433 Neustadt an der Weinstraße</p>
+            <p class="case-id"><span class="k">Aktenzeichen / Fall-ID</span> <span class="v">DF-FALL-2026-0117</span></p>
+          </div>
+          <dl class="card kv">
+            <div><dt>Rechnungsnummer</dt> <dd class="mono">DF-2026-0042</dd></div>
+            <div><dt>Rechnungsdatum</dt> <dd>22.12.2026</dd></div>
+            <div><dt>Leistungszeitraum</dt> <dd>01.12.2026 – 18.12.2026</dd></div>
+            <div><dt>Zahlungsziel</dt> <dd><span class="nowrap">14 Tage netto</span> (bis 05.01.2027)</dd></div>
+          </dl>
+        </div>
+
+        <div class="title-row">
+          <h1 id="inv-title">Rechnung</h1>
+          <p class="inv-no"><span class="k">Nr.</span> DF-2026-0042</p>
+        </div>
+        <p class="intro">Sehr geehrte Frau Mustermann, für den genannten Zeitraum berechne ich folgende Leistungen:</p>
+        <p class="scroll-hint" aria-hidden="true">Tabelle seitlich wischen, um alle Spalten zu sehen →</p>
+
+        <div class="table-wrap">
+          <table class="items">
+            <caption class="sr-only">Leistungspositionen der Rechnung DF-2026-0042</caption>
+            <colgroup><col class="c-pos"><col><col class="c-qty"><col class="c-unit"><col class="c-sum"></colgroup>
+            <thead>
+              <tr>
+                <th scope="col">Pos.</th>
+                <th scope="col">Leistungsbeschreibung</th>
+                <th scope="col" class="num">Menge / Std.</th>
+                <th scope="col" class="num">Einzelpreis</th>
+                <th scope="col" class="num">Gesamtpreis</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="pos">1</td>
+                <td class="desc"><strong>Strukturierte Dokumentenführung &amp; Aktenanlage</strong><span>Digitalisierung, Benennungssystematik, SHA-256-Integritätsprüfung</span></td>
+                <td class="num">3,5&nbsp;Std.</td>
+                <td class="num">38,00&nbsp;€</td>
+                <td class="num">133,00&nbsp;€</td>
+              </tr>
+              <tr>
+                <td class="pos">2</td>
+                <td class="desc"><strong>Aktenfertigung &amp; chronologische Aufbereitung</strong><span>Sichtung, Indexierung und Gliederung eingereichter Unterlagen</span></td>
+                <td class="num">6,0&nbsp;Std.</td>
+                <td class="num">38,00&nbsp;€</td>
+                <td class="num">228,00&nbsp;€</td>
+              </tr>
+              <tr>
+                <td class="pos">3</td>
+                <td class="desc"><strong>Formulierung &amp; Ausarbeitung formeller Korrespondenz / Stellungnahmen</strong><span>inkl. Formatierung und Endkontrolle</span></td>
+                <td class="num">4,5&nbsp;Std.</td>
+                <td class="num">42,00&nbsp;€</td>
+                <td class="num">189,00&nbsp;€</td>
+              </tr>
+              <tr>
+                <td class="pos">4</td>
+                <td class="desc"><strong>Daten- &amp; Nachweismanagement</strong><span>Verzeichnisabgleich, Fristenübersicht, übergabefertige Ablage</span></td>
+                <td class="num">2,5&nbsp;Std.</td>
+                <td class="num">38,00&nbsp;€</td>
+                <td class="num">95,00&nbsp;€</td>
+              </tr>
+              <tr>
+                <td class="pos">5</td>
+                <td class="desc"><strong>Pauschale für digitale Infrastruktur / Dokumentenbereitstellung</strong></td>
+                <td class="num">1&nbsp;Pausch.</td>
+                <td class="num">29,00&nbsp;€</td>
+                <td class="num">29,00&nbsp;€</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="bottom-grid">
+          <section class="card pay" aria-labelledby="pay-h">
+            <h2 class="card-h" id="pay-h">Zahlungsinformationen</h2>
+            <dl class="kv">
+              <div><dt>Kontoinhaber</dt> <dd>Dirk Gerhard Wiederanders</dd></div>
+              <div><dt>IBAN</dt> <dd class="mono">DE00 0000 0000 0000 0000 00</dd></div>
+              <div><dt>BIC</dt> <dd class="mono">XXXXXXXXXXX</dd></div>
+              <div><dt>Verwendungszweck</dt> <dd class="mono">DF-2026-0042</dd></div>
+            </dl>
+          </section>
+          <section class="card sum" aria-labelledby="sum-h">
+            <h2 class="card-h" id="sum-h">Rechnungssumme</h2>
+            <table class="totals">
+              <tbody>
+                <tr><th scope="row">Nettobetrag</th> <td>674,00&nbsp;€</td></tr>
+                <tr class="vat-19"><th scope="row">zzgl. 19 % Umsatzsteuer</th> <td>128,06&nbsp;€</td></tr>
+                <tr class="total vat-ku"><th scope="row">Gesamtbetrag</th> <td>674,00&nbsp;€</td></tr>
+                <tr class="total vat-19"><th scope="row">Gesamtbetrag</th> <td>802,06&nbsp;€</td></tr>
+              </tbody>
+            </table>
+            <p class="fine vat-ku">Gemäß <span class="nowrap">§ 19 UStG</span> wird keine Umsatzsteuer berechnet (Kleinunternehmerregelung).</p>
+            <p class="fine vat-19">Der Gesamtbetrag enthält 19&nbsp;% Umsatzsteuer auf den Nettobetrag.</p>
+          </section>
+        </div>
+      </div>
+
+      <footer class="sheet-foot">
+        <div class="foot-cols">
+          <p><strong>Dirk Gerhard Wiederanders</strong><br>DIRKS Framework / Legal OS<br>Heinestraße 11 · 67112 Mutterstadt</p>
+          <p>Tel. <a href="tel:+4917673598098">0176/73598098</a><br><a href="mailto:Dirk.Wiederanders@dirks-framework.de">Dirk.Wiederanders@dirks-framework.de</a><br><a href="https://dirks-framework.de/">dirks-framework.de</a></p>
+          <p>Steuer-Nr. 00/000/00000 (Platzhalter)<br>Zahlungsziel: 14 Tage netto<br>Verwendungszweck: DF-2026-0042</p>
+        </div>
+        <p class="foot-note"><strong>Maschinell erstellt</strong> und ohne Unterschrift gültig · Rechnung DF-2026-0042 · Seite 1 von 1</p>
+      </footer>
+    </article>
+  </div>
+</main>
+<script>
+(function () {
+  var btn = document.getElementById("print-btn");
+  var wrap = document.querySelector(".table-wrap");
+  if (btn) {
+    btn.hidden = false;
+    btn.addEventListener("click", function () { window.print(); });
+  }
+  function fit() {
+    if (!wrap) { return; }
+    var scrolls = wrap.scrollWidth > wrap.clientWidth + 1;
+    document.documentElement.classList.toggle("table-scrolls", scrolls);
+    if (scrolls) {
+      wrap.setAttribute("tabindex", "0");
+      wrap.setAttribute("role", "region");
+      wrap.setAttribute("aria-label", "Leistungspositionen, horizontal scrollbar");
+    } else {
+      wrap.removeAttribute("tabindex");
+      wrap.removeAttribute("role");
+      wrap.removeAttribute("aria-label");
+    }
+  }
+  fit();
+  window.addEventListener("resize", fit);
+})();
+</script>
+</body>
+</html>
