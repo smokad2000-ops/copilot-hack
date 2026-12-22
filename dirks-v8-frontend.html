@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CYBERPUNK // SYSTEM_INIT</title>
+    <style>
+        :root {
+            --bg-base: #050508;
+            --neon-cyan: #00f3ff;
+            --neon-pink: #ff003c;
+            --neon-yellow: #fcee0a;
+            --grid-color: rgba(0, 243, 255, 0.05);
+            --text-main: #e0e0e0;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: var(--bg-base);
+            color: var(--text-main);
+            font-family: 'Courier New', Courier, monospace;
+            overflow-x: hidden;
+            /* Cyberpunk Raster-Hintergrund */
+            background-image:
+                linear-gradient(var(--grid-color) 1px, transparent 1px),
+                linear-gradient(90deg, var(--grid-color) 1px, transparent 1px);
+            background-size: 40px 40px;
+        }
+
+        header {
+            border-bottom: 2px solid var(--neon-pink);
+            padding: 25px;
+            text-align: center;
+            box-shadow: 0 0 20px rgba(255, 0, 60, 0.4);
+            position: relative;
+            background: rgba(5, 5, 8, 0.9);
+        }
+
+        h1 {
+            margin: 0;
+            font-size: 3rem;
+            color: var(--neon-yellow);
+            text-transform: uppercase;
+            text-shadow: 3px 3px 0px var(--neon-pink), -3px -3px 0px var(--neon-cyan);
+            letter-spacing: 6px;
+        }
+
+        .grid-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 30px;
+            padding: 50px 20px;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .panel {
+            background: rgba(10, 10, 15, 0.85);
+            border: 1px solid var(--neon-cyan);
+            padding: 25px;
+            box-shadow: inset 0 0 15px rgba(0, 243, 255, 0.1);
+            backdrop-filter: blur(5px);
+            transition: all 0.3s ease-in-out;
+            position: relative;
+        }
+
+        .panel::before {
+            content: '';
+            position: absolute;
+            top: -2px; left: -2px; right: -2px; bottom: -2px;
+            background: linear-gradient(45deg, var(--neon-cyan), var(--neon-pink), var(--neon-yellow));
+            z-index: -1;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .panel:hover {
+            transform: translateY(-5px);
+            box-shadow: inset 0 0 25px rgba(0, 243, 255, 0.3), 0 0 20px rgba(0, 243, 255, 0.4);
+        }
+
+        .panel h2 {
+            color: var(--neon-cyan);
+            border-bottom: 1px dashed var(--neon-cyan);
+            padding-bottom: 10px;
+            margin-top: 0;
+            font-size: 1.5rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        /* 3D Asset Placeholder (Blender Planes) */
+        #canvas-viewport {
+            width: 100%;
+            height: 250px;
+            border: 1px solid var(--neon-pink);
+            background: #000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--neon-pink);
+            font-weight: bold;
+            letter-spacing: 3px;
+            position: relative;
+            overflow: hidden;
+            margin-bottom: 15px;
+        }
+
+        #canvas-viewport::after {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            box-shadow: inset 0 0 40px rgba(255, 0, 60, 0.5);
+            pointer-events: none;
+        }
+
+        .action-btn {
+            background: transparent;
+            color: var(--neon-yellow);
+            border: 2px solid var(--neon-yellow);
+            padding: 12px 24px;
+            font-family: inherit;
+            font-size: 1rem;
+            font-weight: bold;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: all 0.2s;
+            width: 100%;
+            display: block;
+            text-align: center;
+        }
+
+        .action-btn:hover {
+            background: var(--neon-yellow);
+            color: #000;
+            box-shadow: 0 0 20px var(--neon-yellow);
+        }
+
+        .action-btn.secondary {
+            color: var(--neon-pink);
+            border-color: var(--neon-pink);
+        }
+
+        .action-btn.secondary:hover {
+            background: var(--neon-pink);
+            color: #000;
+            box-shadow: 0 0 20px var(--neon-pink);
+        }
+
+        footer {
+            text-align: center;
+            padding: 25px;
+            border-top: 1px solid var(--neon-cyan);
+            margin-top: 50px;
+            font-size: 0.9rem;
+            color: var(--neon-cyan);
+            background: rgba(5, 5, 8, 0.9);
+            box-shadow: 0 -5px 20px rgba(0, 243, 255, 0.1);
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>SYS_OP // FRONTEND</h1>
+    </header>
+
+    <div class="grid-container">
+        <div class="panel">
+            <h2>&gt; STATUS_MATRIX</h2>
+            <p>Systemstruktur intakt. CSS Grid initialisiert. Bereit für Dateninjektion.</p>
+            <p style="color: #888;">&gt; Warte auf Backend-Verbindung...</p>
+            <button class="action-btn">Connect</button>
+        </div>
+
+        <div class="panel">
+            <h2>&gt; 3D_ASSET_RENDER</h2>
+            <div id="canvas-viewport">
+                [ BLENDER LOGO PLANE INJECTION ]
+            </div>
+            <button class="action-btn secondary">Load WebGL Object</button>
+        </div>
+
+        <div class="panel">
+            <h2>&gt; DESIGN_OVERRIDE</h2>
+            <p>Architektur unterstützt dynamische Wechsel zwischen High-Tech Neon und mediterranen Layout-Einflüssen.</p>
+            <ul style="list-style-type: square; color: var(--neon-cyan);">
+                <li>Responsive Flexbox</li>
+                <li>Glow-State Hovering</li>
+                <li>Hard-Edged Borders</li>
+            </ul>
+            <button class="action-btn" style="color: var(--neon-cyan); border-color: var(--neon-cyan);">Execute Skript</button>
+        </div>
+    </div>
+
+    <footer>
+        <p>DIRKS FRAMEWORK V8 - WEB_AGENT // SECURE CONNECTION ESTABLISHED</p>
+    </footer>
+
+</body>
+</html>
