@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Schuldnerliste</title>
+<style>
+  body { font-family: system-ui, sans-serif; max-width: 640px; margin: 2rem auto; padding: 0 1rem; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { border-bottom: 1px solid #ddd; padding: .4rem; text-align: left; }
+  th:last-child, td:last-child { width: 1%; }
+  input { width: 100%; box-sizing: border-box; padding: .35rem; font: inherit; }
+  input.betrag { text-align: right; }
+  tfoot td { font-weight: bold; border-bottom: none; }
+  button { padding: .4rem .8rem; cursor: pointer; }
+  .total { text-align: right; }
+</style>
+</head>
+<body>
+<h1>Schuldnerliste</h1>
+<table>
+  <thead><tr><th>Name</th><th>Betrag (€)</th><th></th></tr></thead>
+  <tbody id="rows"></tbody>
+  <tfoot><tr><td>Summe</td><td class="total" id="sum">0,00 €</td><td></td></tr></tfoot>
+</table>
+<p><button id="add">+ Schuldner hinzufügen</button></p>
+
+<script>
+const KEY = "schuldnerliste";
+const rows = document.getElementById("rows");
+let data = JSON.parse(localStorage.getItem(KEY) || "[]");
+
+function save() {
+  localStorage.setItem(KEY, JSON.stringify(data));
+  const sum = data.reduce((s, d) => s + (parseFloat(d.betrag) || 0), 0);
+  document.getElementById("sum").textContent =
+    sum.toLocaleString("de-DE", { style: "currency", currency: "EUR" });
+}
+
+function render() {
+  rows.innerHTML = "";
+  data.forEach((d, i) => {
+    const tr = document.createElement("tr");
+    tr.innerHTML = `<td><input placeholder="Name"></td>
+      <td><input class="betrag" type="number" step="0.01" placeholder="0.00"></td>
+      <td><button title="Löschen">✕</button></td>`;
+    const [name, betrag] = tr.querySelectorAll("input");
+    name.value = d.name;
+    betrag.value = d.betrag;
+    name.oninput = () => { d.name = name.value; save(); };
+    betrag.oninput = () => { d.betrag = betrag.value; save(); };
+    tr.querySelector("button").onclick = () => {
+      data.splice(i, 1);
+      render();
+      const neighbor = rows.children[Math.min(i, rows.children.length - 1)];
+      (neighbor ? neighbor.querySelector("button") : document.getElementById("add")).focus();
+    };
+    rows.appendChild(tr);
+  });
+  save();
+}
+
+document.getElementById("add").onclick = () => {
+  data.push({ name: "", betrag: "" });
+  render();
+  rows.querySelector("tr:last-child input").focus();
+};
+
+if (!data.length) data.push({ name: "", betrag: "" });
+render();
+</script>
+</body>
+</html>
