@@ -49,7 +49,12 @@ function render() {
     betrag.value = d.betrag;
     name.oninput = () => { d.name = name.value; save(); };
     betrag.oninput = () => { d.betrag = betrag.value; save(); };
-    tr.querySelector("button").onclick = () => { data.splice(i, 1); render(); };
+    tr.querySelector("button").onclick = () => {
+      data.splice(i, 1);
+      render();
+      const neighbor = rows.children[Math.min(i, rows.children.length - 1)];
+      (neighbor ? neighbor.querySelector("button") : document.getElementById("add")).focus();
+    };
     rows.appendChild(tr);
   });
   save();
